@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "archguard-ai"
+version = "0.1.0"
+description = "Architecture guardrails, AI-code review and continuous refactoring for AI-assisted codebases"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+yaml = ["pyyaml>=6"]
+
+[project.scripts]
+archguard = "archguard.cli:main"
+
+[tool.setuptools]
+packages = ["archguard"]
+
+[tool.setuptools.package-data]
+archguard = ["templates/*"]

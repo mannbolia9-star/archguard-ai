@@ -1,0 +1,25 @@
+name: ArchGuard
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  archguard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # needed for --diff and AI-commit detection
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ArchGuard
+        run: pip install archguard-ai   # or: pip install git+https://github.com/<org>/archguard-ai
+      - name: Architecture lint + AI code review (blocks merge on errors)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optional: enables --llm
+        run: |
+          LLM=""; [ -n "$ANTHROPIC_API_KEY" ] && LLM="--llm"
+          archguard check --diff "origin/${{ github.base_ref }}" --review $LLM --format github --fail-on error

@@ -1,0 +1,21 @@
+# include this file from .gitlab-ci.yml:  include: ".gitlab-ci.archguard.yml"
+archguard:review:
+  image: python:3.12
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - pip install archguard-ai
+    - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - archguard check --diff "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --review --fail-on error
+
+archguard:refactor:
+  image: python:3.12
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"   # create a weekly Pipeline Schedule in the UI
+  script:
+    - pip install archguard-ai
+    - git remote set-url origin "https://oauth2:${ARCHGUARD_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+    - git checkout -B "$CI_DEFAULT_BRANCH"
+    - archguard refactor --target src/ --auto-pr --base-branch "$CI_DEFAULT_BRANCH"

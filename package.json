@@ -1,0 +1,20 @@
+{
+  "name": "archguard-vscode",
+  "displayName": "ArchGuard AI",
+  "description": "Real-time architecture and AI-code-quality diagnostics from the ArchGuard CLI",
+  "version": "0.1.0",
+  "publisher": "archguard",
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./extension.js",
+  "activationEvents": ["workspaceContains:.archguard.yml"],
+  "contributes": {
+    "commands": [{ "command": "archguard.checkWorkspace", "title": "ArchGuard: Check Workspace" }],
+    "configuration": {
+      "title": "ArchGuard",
+      "properties": {
+        "archguard.executable": { "type": "string", "default": "archguard", "description": "Path to the archguard CLI" },
+        "archguard.runOnType": { "type": "boolean", "default": false, "description": "Also check (debounced) while typing, not just on save" }
+      }
+    }
+  }
+}

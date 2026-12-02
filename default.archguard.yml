@@ -1,0 +1,45 @@
+version: "1.0"
+
+# Where Python absolute imports are resolved from
+source-roots: [".", "src"]
+exclude:
+  - "**/migrations/**"
+  - "**/generated/**"
+
+# How ArchGuard decides a file is AI-generated (built-in: AI header comments,
+# Co-authored-by: Claude/Copilot/Cursor trailers, Copilot/Devin bot authors)
+ai-detection:
+  file-markers: []     # extra regexes matched against header comments
+  commit-patterns: []  # extra regexes matched against author + commit message
+
+# action: error | warn | off | error-on-ai-generated | warn-on-ai-generated
+#   *-on-ai-generated -> only reports for files detected as AI-generated
+rules:
+  - name: enforce-modular-boundaries
+    scope: "src/modules/**"
+    disallow-imports:
+      - "src/legacy/**"
+  - name: max-cyclomatic-complexity
+    threshold: 15
+    action: warn-on-ai-generated
+  - name: no-circular-dependencies
+    action: error
+  - name: max-function-length
+    threshold: 80
+    action: warn
+  - name: max-file-length
+    threshold: 600
+    action: warn-on-ai-generated
+
+# Offline reviewer sub-agent (bare excepts, stubs, duplicates, undeclared deps, ...)
+review:
+  severity: warn
+  disable: []          # e.g. [unused-import]
+
+# Continuous refactoring contract
+refactor:
+  strategies: [unused-imports]
+  max-files-per-pr: 10
+  base-branch: main
+  verify-command: ""   # e.g. "pytest -q"; changes are reverted if it fails
+  labels: [archguard, refactor]
